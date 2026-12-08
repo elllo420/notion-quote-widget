@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote</title>
+<!-- Browsers paint an opaque backdrop behind an iframe whose color scheme differs from
+     the page embedding it. "light dark" lets this page match; scheme=dark|light in the
+     URL forces one if Notion's mode differs from your system's. -->
+<meta name="color-scheme" content="light dark" id="cs">
+<style>
+  :root {
+    --outer: transparent;   /* outline box */
+    --inner: transparent;   /* inner box */
+    --text: #ffffff;
+    --accent: #8a7357;      /* quote-mark icon */
+    --author: #ffffff;
+    --size: 22px;
+    --font: 'Inter', system-ui, sans-serif;
+    --align: left;
+    --authoralign: right;
+    --pad: 14px;
+    --inpad: 28px;
+    --radius: 6px;
+  }
+  html, body { margin: 0; height: 100%; background: transparent; }
+  body { font-family: var(--font); color: var(--text); }
+  .outer { background: var(--outer); padding: var(--pad); border-radius: var(--radius);
+           box-sizing: border-box; height: 100%; display: flex; }
+  .inner { background: var(--inner); padding: var(--inpad); border-radius: calc(var(--radius) - 2px);
+           box-sizing: border-box; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; }
+  .group { display: flex; gap: 18px; align-items: flex-start; max-width: 100%; }
+  .mark { color: var(--accent); font: 700 64px/0.8 Georgia, serif; flex: none; padding-top: 6px; }
+  .body { min-width: 0; }
+  .quote { margin: 0; font-size: var(--size); font-weight: 500; line-height: 1.4; text-align: var(--align); }
+  .author { margin: 10px 0 0; font-size: calc(var(--size) * .68); font-weight: 700;
+            color: var(--author); text-align: var(--authoralign); }
+  @media (max-width: 360px) { .mark { display: none; } .inner { padding: 18px; } }
+</style>
+</head>
+<body>
+<div class="outer"><div class="inner"><div class="group">
+  <div class="mark" aria-hidden="true">&rdquo;</div>
+  <div class="body">
+    <p class="quote" id="q">&nbsp;</p>
+    <p class="author" id="a"></p>
+  </div>
+</div></div></div>
+
+<script>
+/* ---- URL options (all optional) -------------------------------------
+   panel=1        show default brown boxes
+   outer=3a1f1a   outline box color   (hex with or without #, or a CSS name)
+   inner=4a2a22   inner box color
+   color=fff      quote text color
+   accent=8a7357  quote-mark color
+   author=fff     author color
+   font=Inter     any Google Font name
+   size=22        quote font size in px
+   align=left|center|right          quote text alignment
+   authoralign=left|center|right    author alignment
+   pad=14  inpad=28  radius=6       spacing / corner radius in px
+   icon=0         hide the quote mark
+   repeat=1       allow repeats (skip no-repeat tracking)
+------------------------------------------------------------------------ */
+const P = new URLSearchParams(location.search);
+const root = document.documentElement.style;
+const scheme = P.get('scheme');
+if (scheme === 'dark' || scheme === 'light') document.getElementById('cs').content = scheme;
+const col = v => /^[0-9a-f]{3,8}$/i.test(v) ? '#' + v : v;
+const set = (name, key, fn = x => x) => { const v = P.get(key); if (v) root.setProperty(name, fn(v)); };
+
+if (P.get('panel') === '1') { root.setProperty('--outer', '#26130f'); root.setProperty('--inner', '#3a1f1a'); }
+set('--outer', 'outer', col); set('--inner', 'inner', col);
+set('--text', 'color', col); set('--accent', 'accent', col); set('--author', 'author', col);
+set('--size', 'size', v => v + 'px'); set('--align', 'align'); set('--authoralign', 'authoralign');
+set('--pad', 'pad', v => v + 'px'); set('--inpad', 'inpad', v => v + 'px'); set('--radius', 'radius', v => v + 'px');
+if (P.get('icon') === '0') document.querySelector('.mark').style.display = 'none';
+
+const font = P.get('font');
+if (font) {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(font).replace(/%20/g, '+') + ':wght@500;700&display=swap';
+  document.head.appendChild(l);
+  root.setProperty('--font', `'${font}', system-ui, sans-serif`);
+} else {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap';
+  document.head.appendChild(l);
+}
+
+/* ---- Quotes ---- */
+const FALLBACK = [
+  ["I think, therefore I am.", "René Descartes"],
+  ["The unexamined life is not worth living.", "Socrates"],
+  ["Knowing yourself is the beginning of all wisdom.", "Aristotle"],
+  ["It always seems impossible until it's done.", "Nelson Mandela"],
+  ["Whether you think you can, or you think you can't, you're right.", "Henry Ford"],
+  ["The only thing we have to fear is fear itself.", "Franklin D. Roosevelt"],
+  ["Well done is better than well said.", "Benjamin Franklin"],
+  ["Imagination is more important than knowledge.", "Albert Einstein"],
+  ["The journey of a thousand miles begins with a single step.", "Lao Tzu"],
+  ["What we think, we become.", "Buddha"],
+  ["Not all those who wander are lost.", "J.R.R. Tolkien"],
+  ["Simplicity is the ultimate sophistication.", "Leonardo da Vinci"],
+  ["He who has a why to live can bear almost any how.", "Friedrich Nietzsche"],
+  ["Energy and persistence conquer all things.", "Benjamin Franklin"],
+  ["Fall seven times, stand up eight.", "Japanese proverb"],
+  ["Act as if what you do makes a difference. It does.", "William James"],
+].map((q, i) => ({ id: 'f' + i, quote: q[0], author: q[1] }));
+
+const KEY = 'quotes-seen';
+let seen = [];
+try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+const noRepeat = P.get('repeat') !== '1';
+const remember = id => {
+  if (!noRepeat) return;
+  seen.push(String(id));
+  if (seen.length > 1200) seen = seen.slice(-1200);
+  try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {}
+};
+
+async function fromApi() {
+  for (let i = 0; i < 6; i++) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 4000);
+    try {
+      const r = await fetch('https://dummyjson.com/quotes/random', { signal: ctl.signal });
+      clearTimeout(t);
+      if (!r.ok) throw 0;
+      const d = await r.json();
+      const id = 'd' + d.id;
+      if (noRepeat && seen.includes(id)) continue;
+      return { id, quote: d.quote, author: d.author };
+    } catch (e) { clearTimeout(t); return null; }
+  }
+  return null;
+}
+
+function fromFallback() {
+  let pool = FALLBACK.filter(q => !seen.includes(q.id));
+  if (!pool.length) { seen = seen.filter(id => !id.startsWith('f')); pool = FALLBACK; }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/* Some API quotes arrive In Title Case. If nearly every word is capitalized,
+   convert to sentence case. Add case=keep to the URL to turn this off. */
+function fixCase(s) {
+  if (P.get('case') === 'keep') return s;
+  const words = s.split(/\s+/).filter(w => /[A-Za-z]/.test(w));
+  const caps = words.filter(w => /^["'“(]*[A-Z]/.test(w)).length;
+  if (words.length < 4 || caps / words.length < 0.8) return s;
+  return s.toLowerCase()
+    .replace(/\bi\b/g, 'I')
+    .replace(/^(\W*)([a-z])/, (m, a, b) => a + b.toUpperCase())
+    .replace(/([.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+}
+
+(async () => {
+  const q = (await fromApi()) || fromFallback();
+  document.getElementById('q').textContent = fixCase(q.quote);
+  document.getElementById('a').textContent = '— ' + q.author;
+  remember(q.id);
+})();
+</script>
+</body>
+</html>

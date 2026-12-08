@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote widget settings</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #1b1411; color: #eadfd8;
+         display: grid; grid-template-columns: 320px 1fr; min-height: 100vh; }
+  aside { padding: 20px; border-right: 1px solid #3a2a24; overflow-y: auto; }
+  main { padding: 20px; min-width: 0; }
+  h1 { font-size: 18px; margin: 0 0 14px; }
+  h2 { font-size: 14px; margin: 20px 0 8px; color: #c9b39f; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
+  input[type=text], select { width: 150px; padding: 5px 7px; background: #2a1e19; color: inherit;
+         border: 1px solid #4a372f; border-radius: 5px; font: inherit; }
+  input[type=color] { width: 44px; height: 28px; padding: 0; border: 1px solid #4a372f; background: none; }
+  input[type=range] { width: 150px; }
+  .url { display: flex; gap: 8px; margin-top: 14px; }
+  .url input { flex: 1; width: auto; font-size: 13px; }
+  button { padding: 6px 14px; background: #8a7357; color: #1b1411; border: 0; border-radius: 5px; font-weight: 700; cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #f1d9b5; outline-offset: 2px; }
+  iframe { display: block; border: 1px dashed #5a463c; resize: both; overflow: auto; max-width: 100%; }
+  .hint { color: #a8978a; font-size: 13px; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid #3a2a24; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Quote widget settings</h1>
+  <label>Quote page file <input type="text" id="page" value="index.html"></label>
+  <label>Notion mode <select id="scheme"><option value="">auto</option><option>dark</option><option>light</option></select></label>
+
+  <h2>Boxes</h2>
+  <label><span><input type="checkbox" id="useOuter"> Outline box</span> <input type="color" id="outer" value="#26130f"></label>
+  <label><span><input type="checkbox" id="useInner"> Inner box</span> <input type="color" id="inner" value="#3a1f1a"></label>
+  <label>Padding <input type="range" id="pad" min="0" max="40" value="14"></label>
+  <label>Inner padding <input type="range" id="inpad" min="0" max="60" value="28"></label>
+  <label>Corner radius <input type="range" id="radius" min="0" max="30" value="6"></label>
+
+  <h2>Text</h2>
+  <label>Quote color <input type="color" id="color" value="#ffffff"></label>
+  <label>Author color <input type="color" id="author" value="#ffffff"></label>
+  <label>Quote mark color <input type="color" id="accent" value="#8a7357"></label>
+  <label><span><input type="checkbox" id="icon" checked> Show quote mark</span></label>
+  <label>Font (Google Font) <input type="text" id="font" value="Inter"></label>
+  <label>Size <input type="range" id="size" min="12" max="48" value="22"></label>
+  <label>Quote align <select id="align"><option>left</option><option>center</option><option>right</option></select></label>
+  <label>Author align <select id="authoralign"><option>right</option><option>center</option><option>left</option></select></label>
+  <label><span><input type="checkbox" id="fixcase" checked> Fix Title Case quotes</span></label>
+  <label><span><input type="checkbox" id="repeat"> Allow repeats</span></label>
+
+  <h2>Preview</h2>
+  <label>Notion background <input type="color" id="bg" value="#190f0b"></label>
+  <label>Width <input type="range" id="w" min="240" max="900" value="480"></label>
+  <label>Height <input type="range" id="h" min="120" max="500" value="260"></label>
+</aside>
+
+<main>
+  <iframe id="pv" title="Preview"></iframe>
+  <p class="hint">Drag the iframe's bottom-right corner to resize it. The quote should stay centered.</p>
+  <div class="url">
+    <input type="text" id="out" readonly aria-label="Embed link">
+    <button id="copy">Copy link</button>
+  </div>
+  <p class="hint">Paste this link into a Notion /embed block. Host this page in the same folder as the quote page.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const hex = v => v.slice(1);
+let t;
+
+function build() {
+  const u = new URL($('page').value.trim() || 'index.html', location.href);
+  u.search = '';
+  const set = (k, v) => u.searchParams.set(k, v);
+  if ($('useOuter').checked) set('outer', hex($('outer').value));
+  if ($('useInner').checked) set('inner', hex($('inner').value));
+  ['color', 'author', 'accent'].forEach(k => set(k, hex($(k).value)));
+  ['size', 'pad', 'inpad', 'radius'].forEach(k => set(k, $(k).value));
+  set('align', $('align').value); set('authoralign', $('authoralign').value);
+  if ($('font').value.trim()) set('font', $('font').value.trim());
+  if (!$('icon').checked) set('icon', '0');
+  if ($('scheme').value) set('scheme', $('scheme').value);
+  if (!$('fixcase').checked) set('case', 'keep');
+  if ($('repeat').checked) set('repeat', '1');
+  return u.href;
+}
+
+function update() {
+  const url = build();
+  $('out').value = url;
+  const pv = $('pv');
+  pv.style.background = $('bg').value;
+  pv.style.width = $('w').value + 'px';
+  pv.style.height = $('h').value + 'px';
+  clearTimeout(t);
+  t = setTimeout(() => { if (pv.src !== url) pv.src = url; }, 250);
+}
+
+document.querySelectorAll('aside input, aside select').forEach(el => el.addEventListener('input', update));
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('out').value); $('copy').textContent = 'Copied'; }
+  catch (e) { $('out').select(); $('copy').textContent = 'Press Ctrl+C'; }
+  setTimeout(() => $('copy').textContent = 'Copy link', 1500);
+});
+update();
+</script>
+</body>
+</html>
