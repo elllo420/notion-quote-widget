@@ -1,4 +1,334 @@
 [
-  { "quote": "Replace this with a quote you love.", "author": "You" },
-  { "quote": "Add as many as you like, one block per quote.", "author": "Also You" }
+  {
+    "quote": "Rather than wishing for change, you first must be prepared to change.",
+    "author": "Catherine Pulsifer"
+  },
+  {
+    "quote": "Motivation is what gets us into the game. Learning allows us to continue to play. Creativity is how we steer. And flow is how we amplify the result beyond all reasonable expectation.",
+    "author": "Stephen Kotler"
+  },
+  {
+    "quote": "Don't leave a stone unturned. It's always something, to know you have done the most you could.",
+    "author": "Charles Dickens"
+  },
+  {
+    "quote": "Trust only movement. Life happens at the level of events, not of words. Trust movement.",
+    "author": "Alfred Adler"
+  },
+  {
+    "quote": "The mind unlearns with difficulty what has long learned.",
+    "author": "Seneca"
+  },
+  {
+    "quote": "Begin at once to live and count each separate day as a separate life.",
+    "author": "Seneca"
+  },
+  {
+    "quote": "Mediocrity knows nothing higher than itself, but talent instantly recognizes genius.",
+    "author": "Arthur Conan Doyle"
+  },
+  {
+    "quote": "Everything that is beautiful and noble is the product of reason and calculation.",
+    "author": "Charles Baudelaire"
+  },
+  {
+    "quote": "If you spend too much time thinking about a thing, you'll never get it done.",
+    "author": "Bruce Lee"
+  },
+  {
+    "quote": "The world cares very little about what a man or woman knows; it is what a man or woman is able to do that counts.",
+    "author": "Booker Washington"
+  },
+  {
+    "quote": "The greatest good you can do for another is not just to share your riches but to reveal to him his own.",
+    "author": "Benjamin Disraeli"
+  },
+  {
+    "quote": "In a controversy the instant we feel anger we have already ceased striving for the truth, and have begun striving for ourselves.",
+    "author": "Buddha"
+  },
+  {
+    "quote": "Knowledge has three degrees: opinion, science, illumination. The means or instrument of the first is sense; of the second, dialectic; of the third, intuition.",
+    "author": "Plotinus"
+  },
+  {
+    "quote": "Do what you can. Want what you have. Be who you are.",
+    "author": "Forrest Church"
+  },
+  {
+    "quote": "You teach best what you most need to learn.",
+    "author": "Richard Bach"
+  },
+  {
+    "quote": "No is easier to do. Yes is easier to say.",
+    "author": "Jason Fried"
+  },
+  {
+    "quote": "Sometimes the biggest act of courage is a small one.",
+    "author": "Lauren Raffo"
+  },
+  {
+    "quote": "If every trace of any single religion were wiped out and nothing were passed on, it would never be created exactly that way again. There might be some other nonsense in its place, but not that exact nonsense. If all of science were wiped out, it would still be true and someone would find a way to figure it all out again.",
+    "author": "Penn Jillette"
+  },
+  {
+    "quote": "Learn all you can from the mistakes of others. You won't have time to make them all yourself.",
+    "author": "Alfred Sheinwold"
+  },
+  {
+    "quote": "To experience time travel, read. To achieve immortality, write.",
+    "author": "James Clear"
+  },
+  {
+    "quote": "We have two lives, and the second begins when we realize we only have one.",
+    "author": "Confucius"
+  },
+  {
+    "quote": "It is not enough to have a good mind; the main thing is to use it well.",
+    "author": "Rene Descartes"
+  },
+  {
+    "quote": "Do not wait for leaders; do it alone, person to person.",
+    "author": "Mother Teresa"
+  },
+  {
+    "quote": "Never mistake activity for achievement.",
+    "author": "John Wooden"
+  },
+  {
+    "quote": "It is in your moments of decision that your destiny is shaped.",
+    "author": "Tony Robbins"
+  },
+  {
+    "quote": "It is not only for what we do that we are held responsible, but also for what we do not do.",
+    "author": "Moliere"
+  },
+  {
+    "quote": "You may delay, but time will not.",
+    "author": "Benjamin Franklin"
+  },
+  {
+    "quote": "Well begun is half done.",
+    "author": "Aristotle"
+  },
+  {
+    "quote": "Be the chief but never the lord.",
+    "author": "Lao Tzu"
+  },
+  {
+    "quote": "Tension is who you think you should be. Relaxation is who you are.",
+    "author": "Chinese proverb"
+  },
+  {
+    "quote": "What do we live for, if it is not to make life less difficult for each other?",
+    "author": "George Eliot"
+  },
+  {
+    "quote": "To learn who rules over you, simply find out who you are not allowed to criticize.",
+    "author": ""
+  },
+  {
+    "quote": "Memory is the mother of all wisdom.",
+    "author": "Samuel Johnson"
+  },
+  {
+    "quote": "Intuition is the supra-logic that cuts out all the routine processes of thought and leaps straight from the problem to the answer.",
+    "author": "Robert Graves"
+  },
+  {
+    "quote": "The most dangerous way to lose time is not to spend it having fun, but to spend it doing fake work. When you spend time having fun, you know you're being self-indulgent.",
+    "author": "Paul Graham"
+  },
+  {
+    "quote": "The absence of alternatives clears the mind marvelously.",
+    "author": "Henry Kissinger"
+  },
+  {
+    "quote": "Always tell the truth. That way, you don't have to remember what you said.",
+    "author": "Mark Twain"
+  },
+  {
+    "quote": "The heart has its reasons which reason knows not of.",
+    "author": "Blaise Pascal"
+  },
+  {
+    "quote": "May Heaven exist, even if my place is Hell.",
+    "author": "Jorge Luis Borges"
+  },
+  {
+    "quote": "If I seek anyone’s approval, it would be my parents. That would be the highest level of achievement.",
+    "author": "Tom Holland"
+  },
+  {
+    "quote": "Correction does much, but encouragement does more.",
+    "author": "Johann Wolfgang von Goethe"
+  },
+  {
+    "quote": "We read the world wrong and say that it deceives us.",
+    "author": "Rabindranath Tagore"
+  },
+  {
+    "quote": "Wise men talk because they have something to say; fools, because they have to say something.",
+    "author": "Plato"
+  },
+  {
+    "quote": "Always be smarter than the people who hire you.",
+    "author": "Lena Home"
+  },
+  {
+    "quote": "To be wronged is nothing unless you continue to remember it.",
+    "author": "Confucius"
+  },
+  {
+    "quote": "Efficiency is doing things right; effectiveness is doing the right things.",
+    "author": "Peter Drucker"
+  },
+  {
+    "quote": "Nothing ever goes away until it has taught us what we need to know.",
+    "author": "Pema Chodron"
+  },
+  {
+    "quote": "To avoid criticism, do nothing, say nothing, be nothing.",
+    "author": "Elbert Hubbard"
+  },
+  {
+    "quote": "Every person, all the events of your life are there because you have drawn them there. What you choose to do with them is up to you.",
+    "author": "Richard Bach"
+  },
+  {
+    "quote": "Trust your hunches. They're usually based on facts filed away just below the conscious level.",
+    "author": "Joyce Brothers"
+  },
+  {
+    "quote": "We all have problems. The way we solve them is what makes us different.",
+    "author": ""
+  },
+  {
+    "quote": "It's not what happens to you, but how you react to it that matters.",
+    "author": "Epictetus"
+  },
+  {
+    "quote": "Do you want to know who you are? Don't ask. Act! Action will delineate and define you.",
+    "author": "Thomas Jefferson"
+  },
+  {
+    "quote": "It is never too late to be what you might have been.",
+    "author": "George Eliot"
+  },
+  {
+    "quote": "He who angers you conquers you.",
+    "author": "Elizabeth Kenny"
+  },
+  {
+    "quote": "Why worry about things you can’t control when you can keep yourself busy controlling the things that depend on you?",
+    "author": ""
+  },
+  {
+    "quote": "A wise man will make more opportunities than he can find.",
+    "author": "Francis Bacon"
+  },
+  {
+    "quote": "Promises are the uniquely human way of ordering the future, making it predictable and reliable to the extent that this is humanly possible.",
+    "author": "Hannah Arendt"
+  },
+  {
+    "quote": "Bodily exercise, when compulsory, does no harm to the body; but knowledge which is acquired under compulsion obtains no hold on the mind.",
+    "author": "Plato"
+  },
+  {
+    "quote": "Nine-tenths of wisdom is being wise in time.",
+    "author": "Theodore Roosevelt"
+  },
+  {
+    "quote": "Who knows you is more important than who you know. Build a brand.",
+    "author": "James Clear"
+  },
+  {
+    "quote": "Simplicity is the final achievement. After one has played a vast quantity of notes and more notes, it is simplicity that emerges as the crowning reward of art.",
+    "author": "Frédéric Chopin"
+  },
+  {
+    "quote": "Science is organized knowledge. Wisdom is organized life.",
+    "author": "Immanuel Kant"
+  },
+  {
+    "quote": "Inspiration is merely the reward for working every day.",
+    "author": "Charles Baudelaire"
+  },
+  {
+    "quote": "Setting an example is not the main means of influencing another, it is the only means.",
+    "author": "Albert Einstein"
+  },
+  {
+    "quote": "You can observe a lot by just watching.",
+    "author": "Yogi Berra"
+  },
+  {
+    "quote": "Stay committed to your decisions, but stay flexible in your approach.",
+    "author": "Tony Robbins"
+  },
+  {
+    "quote": "Opportunity often comes disguised in the form of misfortune, or temporary defeat.",
+    "author": "Napoleon Hill"
+  },
+  {
+    "quote": "Better to have loved and lost, than to have never loved at all.",
+    "author": "St. Augustine"
+  },
+  {
+    "quote": "It's hard to build momentum if you keep dividing your attention.",
+    "author": "James Clear"
+  },
+  {
+    "quote": "Perfect is the enemy of good.",
+    "author": ""
+  },
+  {
+    "quote": "The odds of hitting your target go up dramatically when you aim at it.",
+    "author": "Mal Pancoast"
+  },
+  {
+    "quote": "Adversity has the effect of eliciting talents, which in prosperous circumstances would have lain dormant.",
+    "author": "Horace"
+  },
+  {
+    "quote": "It all depends on how we look at things, and not how they are in themselves.",
+    "author": "Carl Jung"
+  },
+  {
+    "quote": "Knowledge is a process of piling up facts; wisdom lies in their simplification.",
+    "author": "Martin Fischer"
+  },
+  {
+    "quote": "And now that you don't have to be perfect, you can be good.",
+    "author": "John Steinbeck"
+  },
+  {
+    "quote": "Without haste, yet without rest.",
+    "author": "Johann Wolfgang von Goethe"
+  },
+  {
+    "quote": "A really great talent finds its happiness in execution.",
+    "author": "Johann Wolfgang von Goethe"
+  },
+  {
+    "quote": "It rains for both the pope and the murderer.",
+    "author": ""
+  },
+  {
+    "quote": "The time you think you're missing, misses you too.",
+    "author": "Ymber Delecto"
+  },
+  {
+    "quote": "Human beings, who are almost unique in having the ability to learn from the experience of others, are also remarkable for their apparent disinclination to do so.",
+    "author": "Douglas Adams"
+  },
+  {
+    "quote": "No amount of sophistication is going to allay the fact that all your knowledge is about the past and all your decisions are about the future.",
+    "author": "Ian Wilson"
+  },
+  {
+    "quote": "Ability will never catch up with the demand for it.",
+    "author": "Confucius"
+  }
 ]

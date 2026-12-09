@@ -37,6 +37,7 @@
   .quote { margin: 0; font-size: var(--size); font-weight: 500; line-height: 1.4; text-align: var(--align); }
   .author { margin: 10px 0 0; font-size: calc(var(--size) * .68); font-weight: 700;
             color: var(--author); text-align: var(--authoralign); }
+  .author:empty { display: none; }
   @media (max-width: 360px) { .mark { display: none; } .inner { padding: 18px; } }
 </style>
 </head>
@@ -196,7 +197,7 @@ async function fromMine() {            // quotes.json: [{"quote": "...", "author
     const r = await fetch(new URL('quotes.json', location.href));
     if (!r.ok) return [];
     return (await r.json()).filter(x => x && x.quote)
-      .map((x, i) => ({ id: 'm' + i, quote: x.quote, author: x.author || 'Unknown' }));
+      .map((x, i) => ({ id: 'm' + i, quote: x.quote, author: x.author || '' }));
   } catch (e) { return []; }
 }
 async function fromApiDay() {          // same API quote all day
@@ -221,7 +222,7 @@ function pickUnseen(pool) {
   else q = useMine ? pickUnseen(mine) : await fromApi();
   q = q || fromFallback();
   document.getElementById('q').textContent = fixCase(q.quote);
-  document.getElementById('a').textContent = '— ' + q.author;
+  document.getElementById('a').textContent = q.author ? '— ' + q.author : '';
   if (!DAILY) remember(q.id);
 })();
 </script>

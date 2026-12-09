@@ -3,93 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quote widget settings</title>
+<title>Quote Widget Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500&family=Playfair+Display:wght@500&family=Roboto+Slab:wght@500&family=DM+Sans:wght@500&family=Nunito:wght@600&family=JetBrains+Mono:wght@500&family=Caveat:wght@600&display=swap">
 <style>
-  :root { --bg:#1b1411; --card:#241a16; --line:#3a2a24; --fg:#eadfd8; --mut:#a8978a; --acc:#8a7357; --hi:#f1d9b5; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg);
-         display: grid; grid-template-columns: 370px 1fr; min-height: 100vh; }
-  aside { padding: 18px; border-right: 1px solid var(--line); overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
-  main { padding: 22px; min-width: 0; }
-  h1 { font-size: 19px; margin: 0 0 2px; }
-  .sub { color: var(--mut); font-size: 13px; margin: 0 0 14px; }
-  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: 0 0 10px; }
-  summary { cursor: pointer; padding: 10px 14px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c9b39f; }
-  .rows { padding: 0 14px 10px; }
-  .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; margin: 9px 0; }
-  .ctl { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
-  input[type=text], select { width: 150px; padding: 6px 8px; background: #2d201b; color: inherit; border: 1px solid #4a372f; border-radius: 6px; font: inherit; }
-  input.hex { width: 82px; font-family: ui-monospace, monospace; font-size: 13px; }
-  input[type=color] { width: 38px; height: 28px; padding: 0; border: 1px solid #4a372f; border-radius: 6px; background: none; }
-  input[type=range] { width: 120px; accent-color: var(--acc); }
-  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--acc); }
-  output { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; color: var(--hi); }
-  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  button { padding: 7px 14px; background: #3a2a24; color: var(--fg); border: 1px solid #4a372f; border-radius: 7px; font: inherit; font-size: 13px; cursor: pointer; }
-  button:hover { border-color: var(--acc); }
-  button.primary { background: var(--acc); color: #1b1411; font-weight: 700; border-color: var(--acc); }
-  :focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
-  .stage { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
-  iframe { display: block; border: 1px dashed #5a463c; border-radius: 6px; resize: both; overflow: auto; max-width: 100%; }
-  .hint { color: var(--mut); font-size: 13px; margin: 8px 0; }
-  .link-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; max-width: 760px; }
-  .link-card h2 { margin: 0 0 4px; font-size: 15px; }
-  .link-box { display: flex; gap: 8px; margin: 10px 0; }
-  .link-box input { flex: 1; width: auto; font-family: ui-monospace, monospace; font-size: 12.5px; }
-  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
-  .tools input { flex: 1; min-width: 200px; width: auto; }
-  #status { min-height: 1.2em; color: var(--hi); font-size: 13px; }
-  @media (max-width: 800px) { body { grid-template-columns: 1fr; } aside { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); } }
+:root{--bg:#120d0b;--panel:#1a1311;--tile:#211815;--line:#33261f;--fg:#efe5dd;--mut:#9d8b7e;--acc:#d09a52;--acc2:#f3d9b1}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#4a372f transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#4a372f;border-radius:8px}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;padding:18px 20px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--acc);color:#1a1311;display:grid;place-items:center;font:800 18px Georgia,serif}
+header h1{font-size:16px;margin:0}header p{margin:0;color:var(--mut);font-size:12px}.sp{flex:1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;font-weight:600}
+.sep{height:1px;background:var(--line);margin:16px 0}
+.stack{display:grid;gap:16px}.sticky{position:sticky;top:16px}
+.hint{color:var(--mut);font-size:12px;margin:6px 0}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.pc,.tiles button{background:var(--tile);border:1px solid var(--line);border-radius:10px;color:var(--fg);cursor:pointer;font:inherit}
+.pc{padding:10px;text-align:left}.pc:hover,.tiles button:hover,.btn:hover{border-color:var(--acc)}
+.dots{display:flex;margin-bottom:6px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--tile);margin-right:-5px}
+.tabs{display:flex;gap:4px;background:var(--tile);padding:4px;border-radius:11px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:8px;border-radius:8px;cursor:pointer;font:600 13px Inter,sans-serif}
+.tabs .on{background:var(--acc);color:#1a1311}
+.panel{display:none}.panel.on{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.tile{display:flex;align-items:center;gap:10px;background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.tile small,.fld small{display:block;color:var(--mut);font-size:11px}
+input[type=color]{appearance:none;-webkit-appearance:none;width:32px;height:32px;border:0;border-radius:8px;padding:0;background:none;cursor:pointer;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:1px solid #fff3;border-radius:8px}input[type=color]::-moz-color-swatch{border:1px solid #fff3;border-radius:8px}
+.hex{background:none;border:0;color:var(--fg);font:600 12px ui-monospace,monospace;width:76px;padding:0;text-transform:uppercase}
+.slide{display:grid;grid-template-columns:104px 1fr 62px;gap:10px;align-items:center;margin:11px 0}
+input[type=range]{accent-color:var(--acc);width:100%}
+.num,.txt{background:var(--tile);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:6px 8px;font:inherit}
+.num{width:62px;text-align:center}.txt{width:100%}.fld{display:block;margin:10px 0}
+.sw{display:flex;justify-content:space-between;align-items:center;margin:11px 0;cursor:pointer;position:relative}
+.sw input{position:absolute;opacity:0;right:0}.sw i{width:38px;height:22px;background:#3a2c25;border-radius:20px;position:relative;transition:.15s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cbbcb0;transition:.15s}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i::after{left:19px;background:#1a1311}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:11px 0}
+.seg{display:inline-flex;background:var(--tile);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--mut);padding:5px 12px;border-radius:7px;cursor:pointer;font:inherit}.seg .on{background:var(--acc);color:#1a1311;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:8px 0}
+.tiles button{padding:9px 4px;text-align:center}.tiles .on{border-color:var(--acc);background:#2a1f18}
+.tiles b{display:block;font-size:20px;font-weight:500}.tiles .g{font:24px Georgia,serif}.tiles small{display:block;font:11px Inter,sans-serif;color:var(--mut);min-height:14px}
+.btn{background:var(--tile);border:1px solid var(--line);color:var(--fg);padding:7px 13px;border-radius:9px;cursor:pointer;font:inherit}
+.btn.pri{background:var(--acc);color:#1a1311;border-color:var(--acc);font-weight:700}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.bar label{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12px}
+.stage{display:grid;place-items:center;padding:18px;border:1px dashed var(--line);border-radius:10px;min-height:300px;overflow:auto}
+iframe{display:block;border:1px dashed #6b5646;border-radius:6px;resize:both;overflow:auto;max-width:100%}
+.linkrow{display:flex;gap:8px;margin:10px 0 4px}.linkrow input{flex:1;font:12px ui-monospace,monospace;min-width:0}
+#status{min-height:18px;color:var(--acc2);font-size:12px}
+@media(max-width:920px){.wrap{grid-template-columns:1fr}.sticky{position:static}}
 </style>
 </head>
 <body>
-<aside>
-  <h1>Quote widget settings</h1>
-  <p class="sub">Settings save automatically in this browser.</p>
-  <div class="presets" id="presets" aria-label="Presets"></div>
-  <div id="panels"></div>
-  <div class="tools">
-    <button id="reset">Reset to defaults</button>
+<header>
+  <div class="logo">”</div>
+  <div><h1>Quote Widget Studio</h1><p>Design the embed, copy the link, paste into Notion</p></div>
+  <div class="sp"></div>
+  <button class="btn" id="reset">Reset</button>
+</header>
+
+<div class="wrap">
+  <div class="stack">
+    <section class="card"><h2>Presets</h2><div class="presets" id="presets"></div></section>
+    <section class="card">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div id="panels"></div>
+    </section>
   </div>
-</aside>
 
-<main>
-  <div class="stage">
-    <button id="newq">New quote</button>
-    <span class="hint" style="margin:0">Drag the preview's bottom-right corner to resize it. The quote stays centered.</span>
+  <div class="stack sticky">
+    <section class="card">
+      <div class="bar">
+        <button class="btn" id="newq">New quote</button><div class="sp"></div>
+        <label>W <input class="num" type="number" data-k="w" min="240" max="1200"></label>
+        <label>H <input class="num" type="number" data-k="h" min="120" max="800"></label>
+        <label>Notion bg <input type="color" data-k="bg" aria-label="Notion background"></label>
+      </div>
+      <div class="stage" id="stage"><iframe id="pv" title="Widget preview"></iframe></div>
+      <p class="hint">Drag the preview's bottom-right corner to resize it. The quote stays centered.</p>
+    </section>
+    <section class="card">
+      <h2>Your embed link</h2>
+      <div class="hint" style="margin:0">Paste this into a Notion <b>/embed</b> block.</div>
+      <div class="linkrow"><input class="txt" id="out" readonly aria-label="Embed link"><button class="btn pri" id="copy">Copy link</button></div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <div class="sep"></div>
+      <h2>Restore from an old link</h2>
+      <div class="linkrow"><input class="txt" id="loadUrl" placeholder="Paste a previous embed link" aria-label="Load settings from a link"><button class="btn" id="load">Load</button><a class="btn" id="open" href="#" target="_blank" rel="noopener" style="text-decoration:none">Open</a></div>
+    </section>
   </div>
-  <iframe id="pv" title="Widget preview"></iframe>
-
-  <section class="link-card" aria-labelledby="lt">
-    <h2 id="lt">Your embed link</h2>
-    <div class="hint" style="margin:0">Copy this and paste it into a Notion <b>/embed</b> block.</div>
-    <div class="link-box">
-      <input type="text" id="out" readonly aria-label="Embed link">
-      <button class="primary" id="copy">Copy link</button>
-    </div>
-    <div id="status" role="status" aria-live="polite"></div>
-    <div class="tools">
-      <input type="text" id="loadUrl" placeholder="Paste an old embed link to restore its settings" aria-label="Load settings from a link">
-      <button id="load">Load from link</button>
-      <a id="open" href="#" target="_blank" rel="noopener" style="color:var(--hi);font-size:13px">Open in new tab</a>
-    </div>
-  </section>
-</main>
-
-<datalist id="fonts">
-  <option>Inter</option><option>Poppins</option><option>Lora</option><option>Merriweather</option>
-  <option>Playfair Display</option><option>Montserrat</option><option>Roboto</option><option>Open Sans</option>
-  <option>DM Sans</option><option>Nunito</option><option>Raleway</option><option>Source Serif 4</option><option>Caveat</option>
-</datalist>
+</div>
 
 <script>
-const $ = id => document.getElementById(id);
+const $ = s => document.querySelector(s);
 const MARKS = ['”', '❝', '❞', '“', '«', '»', '❛', '❜'];
+const FONTS = ['Inter', 'Lora', 'Playfair Display', 'Roboto Slab', 'DM Sans', 'Nunito', 'JetBrains Mono', 'Caveat'];
+const NUMS = ['pad', 'inpad', 'radius', 'size', 'marksize', 'w', 'h'];
 const D = { page: 'index.html', scheme: 'auto', useOuter: true, outer: '#26130f', useInner: true, inner: '#3a1f1a',
   pad: 14, inpad: 28, radius: 6, color: '#ffffff', author: '#ffffff', font: 'Inter', size: 22, align: 'left',
   authoralign: 'right', fixcase: true, keep: '', markStyle: '”', markCustom: '', accent: '#8a7357', marksize: 64,
-  markpos: 'left', source: 'api', daily: false, repeat: false, bg: '#190f0b', w: 480, h: 260 };
-
+  markpos: 'left', source: 'both', daily: false, repeat: false, bg: '#190f0b', w: 480, h: 260 };
 const PRESETS = {
   Brown:       { useOuter: true, useInner: true, outer: '#26130f', inner: '#3a1f1a', color: '#ffffff', author: '#ffffff', accent: '#8a7357', bg: '#190f0b', scheme: 'auto' },
   Midnight:    { useOuter: true, useInner: true, outer: '#0d1424', inner: '#18243d', color: '#e8eefc', author: '#9db4ff', accent: '#5b7bd5', bg: '#0b0f1a', scheme: 'auto' },
@@ -98,130 +115,135 @@ const PRESETS = {
   Transparent: { useOuter: false, useInner: false, color: '#ffffff', author: '#ffffff', accent: '#8a7357' },
 };
 
-/* [type, id, label, extra] */
-const SPEC = [
-  ['Look', [
-    ['select', 'scheme', 'Notion mode', ['auto', 'dark', 'light']],
-    ['check', 'useOuter', 'Outline box'], ['color', 'outer', 'Outline color'],
-    ['check', 'useInner', 'Inner box'], ['color', 'inner', 'Inner color'],
-    ['range', 'pad', 'Outer padding', [0, 40]], ['range', 'inpad', 'Inner padding', [0, 60]],
-    ['range', 'radius', 'Corner radius', [0, 30]]]],
-  ['Text', [
-    ['color', 'color', 'Quote color'], ['color', 'author', 'Author color'],
-    ['text', 'font', 'Font (Google Font)', 'fonts'], ['range', 'size', 'Size', [12, 48]],
-    ['select', 'align', 'Quote align', ['left', 'center', 'right']],
-    ['select', 'authoralign', 'Author align', ['right', 'center', 'left']],
-    ['check', 'fixcase', 'Fix Title Case quotes'], ['text', 'keep', 'Keep capitalized']]],
-  ['Quote symbol', [
-    ['select', 'markStyle', 'Style', [...MARKS, 'none', 'custom']], ['text', 'markCustom', 'Custom symbol'],
-    ['color', 'accent', 'Symbol color'], ['range', 'marksize', 'Symbol size', [24, 120]],
-    ['select', 'markpos', 'Position', ['left', 'top']]]],
-  ['Quotes', [
-    ['select', 'source', 'Source', ['api', 'mine', 'both']],
-    ['check', 'daily', 'One quote per day'], ['check', 'repeat', 'Allow repeats']]],
-  ['Preview', [
-    ['color', 'bg', 'Notion background'], ['range', 'w', 'Width', [240, 900]], ['range', 'h', 'Height', [120, 500]],
-    ['text', 'page', 'Quote page file']]],
-];
+/* ---- control builders (all bound by data-k) ---- */
+const C = (k, l) => `<div class="tile"><input type="color" data-k="${k}" aria-label="${l}"><div><small>${l}</small><input class="hex" data-k="${k}" maxlength="7" aria-label="${l} hex"></div></div>`;
+const R = (k, l, a, b) => `<div class="slide"><span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" aria-label="${l}"><input class="num" type="number" data-k="${k}" min="${a}" max="${b}" aria-label="${l} value"></div>`;
+const T = (k, l) => `<label class="sw"><span>${l}</span><input type="checkbox" data-k="${k}"><i></i></label>`;
+const G = (k, l, o) => `<div class="row"><span>${l}</span><div class="seg" data-k="${k}">${o.map(x => `<button type="button" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
+const X = (k, l, ph) => `<label class="fld"><small>${l}</small><input class="txt" data-k="${k}" placeholder="${ph || ''}"></label>`;
 
-const ctl = {
-  select: (id, o) => `<select id="${id}">${o.map(x => `<option>${x}</option>`).join('')}</select>`,
-  check: id => `<input type="checkbox" id="${id}">`,
-  color: id => `<input type="color" id="${id}"><input type="text" class="hex" id="${id}Hex" maxlength="7" aria-label="${id} hex value">`,
-  range: (id, r) => `<input type="range" id="${id}" min="${r[0]}" max="${r[1]}"><output id="${id}Out" for="${id}"></output>`,
-  text: (id, list) => `<input type="text" id="${id}"${list ? ` list="${list}"` : ''}>`,
+const TABS = {
+  Look: G('scheme', 'Notion mode', [['auto', 'Auto'], ['dark', 'Dark'], ['light', 'Light']]) +
+    `<p class="hint">If the embed shows a white box in Notion, set this to match Notion's mode.</p><div class="sep"></div>` +
+    T('useOuter', 'Outline box') + T('useInner', 'Inner box') + `<div class="grid2">${C('outer', 'Outline')}${C('inner', 'Inner')}</div>` +
+    R('pad', 'Outer padding', 0, 40) + R('inpad', 'Inner padding', 0, 60) + R('radius', 'Corner radius', 0, 30),
+  Text: `<div class="grid2">${C('color', 'Quote')}${C('author', 'Author')}</div><div class="sep"></div><h2>Font</h2>` +
+    `<div class="tiles" data-k="font">${FONTS.map(f => `<button type="button" data-v="${f}" style="font-family:'${f}'"><b>Aa</b><small>${f}</small></button>`).join('')}</div>` +
+    X('font', 'Or any Google Font name', 'e.g. Merriweather') + R('size', 'Size', 12, 48) +
+    G('align', 'Quote align', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']]) +
+    G('authoralign', 'Author align', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']]) + `<div class="sep"></div>` +
+    T('fixcase', 'Fix Title Case quotes') + X('keep', 'Keep these words capitalized', 'America, Lincoln'),
+  Symbol: `<div class="tiles" data-k="markStyle">${[...MARKS, 'none', 'custom'].map(m =>
+      `<button type="button" data-v="${m}"><b class="g">${m === 'none' ? '∅' : m === 'custom' ? '✎' : m}</b><small>${m === 'none' ? 'None' : m === 'custom' ? 'Custom' : ''}</small></button>`).join('')}</div>` +
+    X('markCustom', 'Custom symbol', 'type any character or emoji') + `<div class="grid2">${C('accent', 'Symbol color')}</div>` +
+    R('marksize', 'Symbol size', 24, 120) + G('markpos', 'Position', [['left', 'Left'], ['top', 'Top']]),
+  Quotes: G('source', 'Source', [['api', 'Online'], ['mine', 'Mine'], ['both', 'Both']]) +
+    `<p class="hint">"Mine" uses the quotes.json file in your GitHub repo.</p><div class="sep"></div>` +
+    T('daily', 'One quote per day') + T('repeat', 'Allow repeats') + X('page', 'Quote page file', 'index.html'),
 };
-$('panels').innerHTML = SPEC.map(([title, rows], i) =>
-  `<details${i < 3 ? ' open' : ''}><summary>${title}</summary><div class="rows">` +
-  rows.map(([t, id, label, x]) => `<div class="row"><label for="${id}">${label}</label><div class="ctl">${ctl[t](id, x)}</div></div>`).join('') +
-  `</div></details>`).join('');
-$('presets').innerHTML = Object.keys(PRESETS).map(n => `<button data-p="${n}">${n}</button>`).join('');
+let tab = 'Look';
+$('#tabs').innerHTML = Object.keys(TABS).map(t => `<button type="button" role="tab" data-t="${t}">${t}</button>`).join('');
+$('#panels').innerHTML = Object.entries(TABS).map(([t, h]) => `<div class="panel" data-p="${t}">${h}</div>`).join('');
+$('#presets').innerHTML = Object.entries(PRESETS).map(([n, p]) =>
+  `<button type="button" class="pc" data-preset="${n}"><span class="dots">${[p.outer || '#33261f', p.inner || '#33261f', p.color, p.accent].map(c => `<i style="background:${c}"></i>`).join('')}</span>${n}</button>`).join('');
 
-const val = id => { const e = $(id); return e.type === 'checkbox' ? e.checked : e.value; };
-function put(id, v) {
-  const e = $(id); if (!e) return;
-  if (e.type === 'checkbox') e.checked = !!v; else e.value = v;
-  if ($(id + 'Hex')) $(id + 'Hex').value = e.value;
-  if ($(id + 'Out')) $(id + 'Out').textContent = e.value;
+/* ---- state ---- */
+let S = { ...D };
+try { Object.assign(S, JSON.parse(localStorage.getItem('qw-settings-v1') || '{}')); } catch (e) {}
+NUMS.forEach(k => S[k] = Number(S[k]) || D[k]);
+const persist = () => { try { localStorage.setItem('qw-settings-v1', JSON.stringify(S)); } catch (e) {} };
+
+function render() {
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const v = S[el.dataset.k];
+    if (el.matches('.seg,.tiles')) el.querySelectorAll('[data-v]').forEach(b => { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    else if (el.type === 'checkbox') el.checked = !!v;
+    else if (el !== document.activeElement) el.value = v;
+  });
+  document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.t === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.p === tab));
+  $('[data-k=markCustom]').disabled = S.markStyle !== 'custom';
 }
-const apply = o => { for (const k in o) put(k, o[k]); refresh(); };
 
 function build() {
-  const u = new URL(val('page').trim() || 'index.html', location.href); u.search = '';
+  const u = new URL((S.page || '').trim() || 'index.html', location.href); u.search = '';
   const s = (k, v) => u.searchParams.set(k, v), hx = v => v.slice(1);
-  if (val('scheme') !== 'auto') s('scheme', val('scheme'));
-  if (val('useOuter')) s('outer', hx(val('outer')));
-  if (val('useInner')) s('inner', hx(val('inner')));
-  s('color', hx(val('color'))); s('author', hx(val('author'))); s('accent', hx(val('accent')));
-  ['size', 'pad', 'inpad', 'radius', 'marksize'].forEach(k => s(k, val(k)));
-  s('align', val('align')); s('authoralign', val('authoralign'));
-  if (val('font').trim()) s('font', val('font').trim());
-  const ms = val('markStyle');
-  if (ms === 'none') s('mark', 'none');
-  else if (ms === 'custom') { if (val('markCustom')) s('mark', val('markCustom')); }
-  else if (ms !== '”') s('mark', ms);
-  if (val('markpos') === 'top') s('markpos', 'top');
-  if (!val('fixcase')) s('case', 'keep');
-  if (val('keep').trim()) s('keep', val('keep').trim());
-  if (val('source') !== 'api') s('source', val('source'));
-  if (val('daily')) s('daily', '1');
-  if (val('repeat')) s('repeat', '1');
+  if (S.scheme !== 'auto') s('scheme', S.scheme);
+  if (S.useOuter) s('outer', hx(S.outer));
+  if (S.useInner) s('inner', hx(S.inner));
+  s('color', hx(S.color)); s('author', hx(S.author)); s('accent', hx(S.accent));
+  NUMS.slice(0, 5).forEach(k => s(k, S[k]));
+  s('align', S.align); s('authoralign', S.authoralign);
+  if (S.font.trim()) s('font', S.font.trim());
+  if (S.markStyle === 'none') s('mark', 'none');
+  else if (S.markStyle === 'custom') { if (S.markCustom) s('mark', S.markCustom); }
+  else if (S.markStyle !== '”') s('mark', S.markStyle);
+  if (S.markpos === 'top') s('markpos', 'top');
+  if (!S.fixcase) s('case', 'keep');
+  if (S.keep.trim()) s('keep', S.keep.trim());
+  if (S.source !== 'api') s('source', S.source);
+  if (S.daily) s('daily', '1');
+  if (S.repeat) s('repeat', '1');
   return u.href;
 }
 
-let timer;
-function refresh() {
-  $('markCustom').disabled = val('markStyle') !== 'custom';
+let tm; const pv = $('#pv');
+function update() {
+  render(); persist();
   const url = build();
-  $('out').value = url; $('open').href = url;
-  const pv = $('pv');
-  pv.style.background = val('bg'); pv.style.width = val('w') + 'px'; pv.style.height = val('h') + 'px';
-  clearTimeout(timer);
-  timer = setTimeout(() => { if (pv.src !== url) pv.src = url; }, 250);
-  try { const o = {}; Object.keys(D).forEach(k => o[k] = val(k)); localStorage.setItem('qw-settings-v1', JSON.stringify(o)); } catch (e) {}
+  $('#out').value = url; $('#open').href = url;
+  $('#stage').style.background = S.bg;
+  pv.style.width = S.w + 'px'; pv.style.height = S.h + 'px';
+  clearTimeout(tm); tm = setTimeout(() => { if (pv.src !== url) pv.src = url; }, 200);
 }
 
-$('panels').addEventListener('input', e => {
-  const t = e.target;
-  if (t.classList.contains('hex')) {
-    if (/^#[0-9a-f]{6}$/i.test(t.value)) $(t.id.replace('Hex', '')).value = t.value; else return;
-  } else {
-    if ($(t.id + 'Hex')) $(t.id + 'Hex').value = t.value;
-    if ($(t.id + 'Out')) $(t.id + 'Out').textContent = t.value;
-  }
-  refresh();
+/* ---- events ---- */
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset.k; if (!k) return;
+  let v;
+  if (el.type === 'checkbox') v = el.checked;
+  else if (el.classList.contains('hex')) { v = el.value.startsWith('#') ? el.value : '#' + el.value; if (!/^#[0-9a-f]{6}$/i.test(v)) return; v = v.toLowerCase(); }
+  else if (el.type === 'number' || el.type === 'range') { if (el.value === '') return; v = Math.min(+el.max, Math.max(+el.min, +el.value)); }
+  else v = el.value;
+  S[k] = v; update();
 });
-$('presets').addEventListener('click', e => { const p = e.target.dataset.p; if (p) apply(PRESETS[p]); });
-$('reset').addEventListener('click', () => apply(D));
-$('newq').addEventListener('click', () => { try { $('pv').contentWindow.location.reload(); } catch (e) { $('pv').src = build(); } });
-$('out').addEventListener('focus', e => e.target.select());
-
-const say = m => { $('status').textContent = m; setTimeout(() => { if ($('status').textContent === m) $('status').textContent = ''; }, 2500); };
-$('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('out').value); say('Link copied.'); }
-  catch (e) { $('out').select(); say('Press Ctrl+C to copy.'); }
+document.addEventListener('change', e => { if (e.target.dataset.k) render(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; return render(); }
+  const p = e.target.closest('[data-preset]'); if (p) { Object.assign(S, PRESETS[p.dataset.preset]); return update(); }
+  const b = e.target.closest('[data-v]'); if (b) { const box = b.closest('[data-k]'); S[box.dataset.k] = b.dataset.v; update(); }
 });
+$('#reset').onclick = () => { S = { ...D }; update(); };
+$('#newq').onclick = () => { try { pv.contentWindow.location.reload(); } catch (e) { pv.src = build(); } };
+$('#out').onfocus = e => e.target.select();
+new ResizeObserver(() => {
+  const w = Math.round(pv.offsetWidth), h = Math.round(pv.offsetHeight);
+  if (Math.abs(w - S.w) > 2 || Math.abs(h - S.h) > 2) { S.w = w; S.h = h; render(); persist(); }
+}).observe(pv);
 
-const norm = x => /^[0-9a-f]{6}$/i.test(x) ? '#' + x : /^[0-9a-f]{3}$/i.test(x) ? '#' + [...x].map(c => c + c).join('') : null;
-$('load').addEventListener('click', () => {
-  let u; try { u = new URL($('loadUrl').value.trim()); } catch (e) { return say('That doesn\u2019t look like a link.'); }
+const say = m => { $('#status').textContent = m; setTimeout(() => { if ($('#status').textContent === m) $('#status').textContent = ''; }, 2500); };
+$('#copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#out').value); say('Link copied.'); }
+  catch (e) { $('#out').select(); say('Press Ctrl+C to copy.'); }
+};
+const norm = x => /^[0-9a-f]{6}$/i.test(x || '') ? '#' + x.toLowerCase() : /^[0-9a-f]{3}$/i.test(x || '') ? '#' + [...x].map(c => c + c).join('') : null;
+$('#load').onclick = () => {
+  let u; try { u = new URL($('#loadUrl').value.trim()); } catch (e) { return say('That doesn\u2019t look like a link.'); }
   const g = k => u.searchParams.get(k), o = { ...D };
   const file = u.pathname.split('/').pop(); if (file) o.page = file;
   if (g('scheme')) o.scheme = g('scheme');
-  o.useOuter = !!norm(g('outer') || ''); if (o.useOuter) o.outer = norm(g('outer'));
-  o.useInner = !!norm(g('inner') || ''); if (o.useInner) o.inner = norm(g('inner'));
-  ['color', 'author', 'accent'].forEach(k => { if (norm(g(k) || '')) o[k] = norm(g(k)); });
-  ['size', 'pad', 'inpad', 'radius', 'marksize'].forEach(k => { if (g(k)) o[k] = g(k); });
-  ['align', 'authoralign', 'font', 'keep', 'source', 'markpos'].forEach(k => { if (g(k)) o[k] = g(k); });
-  o.fixcase = g('case') !== 'keep'; o.daily = g('daily') === '1'; o.repeat = g('repeat') === '1';
+  o.useOuter = !!norm(g('outer')); if (o.useOuter) o.outer = norm(g('outer'));
+  o.useInner = !!norm(g('inner')); if (o.useInner) o.inner = norm(g('inner'));
+  ['color', 'author', 'accent'].forEach(k => { if (norm(g(k))) o[k] = norm(g(k)); });
+  NUMS.slice(0, 5).forEach(k => { if (g(k)) o[k] = Number(g(k)); });
+  ['align', 'authoralign', 'font', 'keep', 'markpos'].forEach(k => { if (g(k)) o[k] = g(k); });
+  o.source = g('source') || 'api'; o.fixcase = g('case') !== 'keep'; o.daily = g('daily') === '1'; o.repeat = g('repeat') === '1';
   const m = g('mark');
   if (g('icon') === '0' || m === 'none') o.markStyle = 'none';
   else if (m) { if (MARKS.includes(m)) o.markStyle = m; else { o.markStyle = 'custom'; o.markCustom = m; } }
-  apply(o); say('Settings loaded.');
-});
-
-let saved = {}; try { saved = JSON.parse(localStorage.getItem('qw-settings-v1') || '{}'); } catch (e) {}
-apply({ ...D, ...saved });
+  o.bg = S.bg; o.w = S.w; o.h = S.h; S = o; update(); say('Settings loaded.');
+};
+update();
 </script>
 </body>
 </html>
