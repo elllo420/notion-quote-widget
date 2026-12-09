@@ -30,7 +30,9 @@
   .inner { background: var(--inner); padding: var(--inpad); border-radius: calc(var(--radius) - 2px);
            box-sizing: border-box; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; }
   .group { display: flex; gap: 18px; align-items: flex-start; max-width: 100%; }
-  .mark { color: var(--accent); font: 700 64px/0.8 Georgia, serif; flex: none; padding-top: 6px; }
+  .mark { color: var(--accent); font: 700 var(--marksize, 64px)/0.8 Georgia, serif; flex: none; padding-top: 6px; }
+  .group.top { flex-direction: column; align-items: center; gap: 8px; }
+  .group.top .mark { padding-top: 0; }
   .body { min-width: 0; }
   .quote { margin: 0; font-size: var(--size); font-weight: 500; line-height: 1.4; text-align: var(--align); }
   .author { margin: 10px 0 0; font-size: calc(var(--size) * .68); font-weight: 700;
@@ -62,6 +64,11 @@
    pad=14  inpad=28  radius=6       spacing / corner radius in px
    icon=0         hide the quote mark
    repeat=1       allow repeats (skip no-repeat tracking)
+   mark=❝|none|any text   quote symbol;  marksize=64  size in px;  markpos=top
+   source=api|mine|both   where quotes come from (mine = quotes.json next to this page)
+   daily=1        one quote per day instead of one per load
+   keep=Word,Word words to keep capitalized when fixing Title Case
+   scheme=dark|light      force the color scheme if the background shows white
 ------------------------------------------------------------------------ */
 const P = new URLSearchParams(location.search);
 const root = document.documentElement.style;
@@ -75,7 +82,11 @@ set('--outer', 'outer', col); set('--inner', 'inner', col);
 set('--text', 'color', col); set('--accent', 'accent', col); set('--author', 'author', col);
 set('--size', 'size', v => v + 'px'); set('--align', 'align'); set('--authoralign', 'authoralign');
 set('--pad', 'pad', v => v + 'px'); set('--inpad', 'inpad', v => v + 'px'); set('--radius', 'radius', v => v + 'px');
-if (P.get('icon') === '0') document.querySelector('.mark').style.display = 'none';
+const markEl = document.querySelector('.mark');
+if (P.get('icon') === '0' || P.get('mark') === 'none') markEl.style.display = 'none';
+else if (P.get('mark')) markEl.textContent = P.get('mark');
+set('--marksize', 'marksize', v => v + 'px');
+if (P.get('markpos') === 'top') document.querySelector('.group').classList.add('top');
 
 const font = P.get('font');
 if (font) {
@@ -109,6 +120,18 @@ const FALLBACK = [
   ["Energy and persistence conquer all things.", "Benjamin Franklin"],
   ["Fall seven times, stand up eight.", "Japanese proverb"],
   ["Act as if what you do makes a difference. It does.", "William James"],
+  ["Courage is grace under pressure.", "Ernest Hemingway"],
+  ["The best way to predict the future is to invent it.", "Alan Kay"],
+  ["Premature optimization is the root of all evil.", "Donald Knuth"],
+  ["Talk is cheap. Show me the code.", "Linus Torvalds"],
+  ["Programs must be written for people to read.", "Harold Abelson"],
+  ["Security is a process, not a product.", "Bruce Schneier"],
+  ["Amateurs hack systems, professionals hack people.", "Bruce Schneier"],
+  ["We are what we repeatedly do.", "Will Durant"],
+  ["Knowledge is power.", "Francis Bacon"],
+  ["Success is the sum of small efforts, repeated day in and day out.", "Robert Collier"],
+  ["Everything should be made as simple as possible, but not simpler.", "Albert Einstein"],
+  ["Stay hungry. Stay foolish.", "Steve Jobs"],
 ].map((q, i) => ({ id: 'f' + i, quote: q[0], author: q[1] }));
 
 const KEY = 'quotes-seen';
@@ -152,17 +175,54 @@ function fixCase(s) {
   const words = s.split(/\s+/).filter(w => /[A-Za-z]/.test(w));
   const caps = words.filter(w => /^["'“(]*[A-Z]/.test(w)).length;
   if (words.length < 4 || caps / words.length < 0.8) return s;
-  return s.toLowerCase()
+  let out = s.toLowerCase()
     .replace(/\bi\b/g, 'I')
     .replace(/^(\W*)([a-z])/, (m, a, b) => a + b.toUpperCase())
     .replace(/([.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  const KEEP = ['America', 'American', 'Americans', 'God', 'Christ', 'Europe', 'European', 'Asia', 'Africa',
+    'English', 'French', 'German', 'Chinese', 'Japanese', 'Buddha', 'Earth Day',
+    ...(P.get('keep') || '').split(',').map(w => w.trim()).filter(Boolean)];
+  for (const w of KEEP)
+    out = out.replace(new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi'), w);
+  return out;
+}
+
+const SOURCE = P.get('source') || 'api';
+const DAILY = P.get('daily') === '1';
+const dayNum = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+
+async function fromMine() {            // quotes.json: [{"quote": "...", "author": "..."}]
+  try {
+    const r = await fetch(new URL('quotes.json', location.href));
+    if (!r.ok) return [];
+    return (await r.json()).filter(x => x && x.quote)
+      .map((x, i) => ({ id: 'm' + i, quote: x.quote, author: x.author || 'Unknown' }));
+  } catch (e) { return []; }
+}
+async function fromApiDay() {          // same API quote all day
+  try {
+    const r = await fetch('https://dummyjson.com/quotes/' + ((dayNum() % 1400) + 1));
+    if (!r.ok) return null;
+    const d = await r.json();
+    return { id: 'd' + d.id, quote: d.quote, author: d.author };
+  } catch (e) { return null; }
+}
+function pickUnseen(pool) {
+  let p = pool.filter(q => !seen.includes(q.id));
+  if (!p.length) { const ids = pool.map(q => q.id); seen = seen.filter(id => !ids.includes(id)); p = pool; }
+  return p[Math.floor(Math.random() * p.length)];
 }
 
 (async () => {
-  const q = (await fromApi()) || fromFallback();
+  const mine = SOURCE === 'api' ? [] : await fromMine();
+  const useMine = mine.length && (SOURCE === 'mine' || (DAILY ? dayNum() % 2 === 0 : Math.random() < 0.5));
+  let q;
+  if (DAILY) q = useMine ? mine[dayNum() % mine.length] : await fromApiDay();
+  else q = useMine ? pickUnseen(mine) : await fromApi();
+  q = q || fromFallback();
   document.getElementById('q').textContent = fixCase(q.quote);
   document.getElementById('a').textContent = '— ' + q.author;
-  remember(q.id);
+  if (!DAILY) remember(q.id);
 })();
 </script>
 </body>

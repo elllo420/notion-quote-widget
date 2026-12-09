@@ -5,108 +5,223 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quote widget settings</title>
 <style>
+  :root { --bg:#1b1411; --card:#241a16; --line:#3a2a24; --fg:#eadfd8; --mut:#a8978a; --acc:#8a7357; --hi:#f1d9b5; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #1b1411; color: #eadfd8;
-         display: grid; grid-template-columns: 320px 1fr; min-height: 100vh; }
-  aside { padding: 20px; border-right: 1px solid #3a2a24; overflow-y: auto; }
-  main { padding: 20px; min-width: 0; }
-  h1 { font-size: 18px; margin: 0 0 14px; }
-  h2 { font-size: 14px; margin: 20px 0 8px; color: #c9b39f; }
-  label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
-  input[type=text], select { width: 150px; padding: 5px 7px; background: #2a1e19; color: inherit;
-         border: 1px solid #4a372f; border-radius: 5px; font: inherit; }
-  input[type=color] { width: 44px; height: 28px; padding: 0; border: 1px solid #4a372f; background: none; }
-  input[type=range] { width: 150px; }
-  .url { display: flex; gap: 8px; margin-top: 14px; }
-  .url input { flex: 1; width: auto; font-size: 13px; }
-  button { padding: 6px 14px; background: #8a7357; color: #1b1411; border: 0; border-radius: 5px; font-weight: 700; cursor: pointer; }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #f1d9b5; outline-offset: 2px; }
-  iframe { display: block; border: 1px dashed #5a463c; resize: both; overflow: auto; max-width: 100%; }
-  .hint { color: #a8978a; font-size: 13px; }
-  @media (max-width: 760px) { body { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid #3a2a24; } }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg);
+         display: grid; grid-template-columns: 370px 1fr; min-height: 100vh; }
+  aside { padding: 18px; border-right: 1px solid var(--line); overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+  main { padding: 22px; min-width: 0; }
+  h1 { font-size: 19px; margin: 0 0 2px; }
+  .sub { color: var(--mut); font-size: 13px; margin: 0 0 14px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: 0 0 10px; }
+  summary { cursor: pointer; padding: 10px 14px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c9b39f; }
+  .rows { padding: 0 14px 10px; }
+  .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; margin: 9px 0; }
+  .ctl { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  input[type=text], select { width: 150px; padding: 6px 8px; background: #2d201b; color: inherit; border: 1px solid #4a372f; border-radius: 6px; font: inherit; }
+  input.hex { width: 82px; font-family: ui-monospace, monospace; font-size: 13px; }
+  input[type=color] { width: 38px; height: 28px; padding: 0; border: 1px solid #4a372f; border-radius: 6px; background: none; }
+  input[type=range] { width: 120px; accent-color: var(--acc); }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--acc); }
+  output { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; color: var(--hi); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  button { padding: 7px 14px; background: #3a2a24; color: var(--fg); border: 1px solid #4a372f; border-radius: 7px; font: inherit; font-size: 13px; cursor: pointer; }
+  button:hover { border-color: var(--acc); }
+  button.primary { background: var(--acc); color: #1b1411; font-weight: 700; border-color: var(--acc); }
+  :focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
+  .stage { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+  iframe { display: block; border: 1px dashed #5a463c; border-radius: 6px; resize: both; overflow: auto; max-width: 100%; }
+  .hint { color: var(--mut); font-size: 13px; margin: 8px 0; }
+  .link-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 18px; max-width: 760px; }
+  .link-card h2 { margin: 0 0 4px; font-size: 15px; }
+  .link-box { display: flex; gap: 8px; margin: 10px 0; }
+  .link-box input { flex: 1; width: auto; font-family: ui-monospace, monospace; font-size: 12.5px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .tools input { flex: 1; min-width: 200px; width: auto; }
+  #status { min-height: 1.2em; color: var(--hi); font-size: 13px; }
+  @media (max-width: 800px) { body { grid-template-columns: 1fr; } aside { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); } }
 </style>
 </head>
 <body>
 <aside>
   <h1>Quote widget settings</h1>
-  <label>Quote page file <input type="text" id="page" value="index.html"></label>
-  <label>Notion mode <select id="scheme"><option value="">auto</option><option>dark</option><option>light</option></select></label>
-
-  <h2>Boxes</h2>
-  <label><span><input type="checkbox" id="useOuter"> Outline box</span> <input type="color" id="outer" value="#26130f"></label>
-  <label><span><input type="checkbox" id="useInner"> Inner box</span> <input type="color" id="inner" value="#3a1f1a"></label>
-  <label>Padding <input type="range" id="pad" min="0" max="40" value="14"></label>
-  <label>Inner padding <input type="range" id="inpad" min="0" max="60" value="28"></label>
-  <label>Corner radius <input type="range" id="radius" min="0" max="30" value="6"></label>
-
-  <h2>Text</h2>
-  <label>Quote color <input type="color" id="color" value="#ffffff"></label>
-  <label>Author color <input type="color" id="author" value="#ffffff"></label>
-  <label>Quote mark color <input type="color" id="accent" value="#8a7357"></label>
-  <label><span><input type="checkbox" id="icon" checked> Show quote mark</span></label>
-  <label>Font (Google Font) <input type="text" id="font" value="Inter"></label>
-  <label>Size <input type="range" id="size" min="12" max="48" value="22"></label>
-  <label>Quote align <select id="align"><option>left</option><option>center</option><option>right</option></select></label>
-  <label>Author align <select id="authoralign"><option>right</option><option>center</option><option>left</option></select></label>
-  <label><span><input type="checkbox" id="fixcase" checked> Fix Title Case quotes</span></label>
-  <label><span><input type="checkbox" id="repeat"> Allow repeats</span></label>
-
-  <h2>Preview</h2>
-  <label>Notion background <input type="color" id="bg" value="#190f0b"></label>
-  <label>Width <input type="range" id="w" min="240" max="900" value="480"></label>
-  <label>Height <input type="range" id="h" min="120" max="500" value="260"></label>
+  <p class="sub">Settings save automatically in this browser.</p>
+  <div class="presets" id="presets" aria-label="Presets"></div>
+  <div id="panels"></div>
+  <div class="tools">
+    <button id="reset">Reset to defaults</button>
+  </div>
 </aside>
 
 <main>
-  <iframe id="pv" title="Preview"></iframe>
-  <p class="hint">Drag the iframe's bottom-right corner to resize it. The quote should stay centered.</p>
-  <div class="url">
-    <input type="text" id="out" readonly aria-label="Embed link">
-    <button id="copy">Copy link</button>
+  <div class="stage">
+    <button id="newq">New quote</button>
+    <span class="hint" style="margin:0">Drag the preview's bottom-right corner to resize it. The quote stays centered.</span>
   </div>
-  <p class="hint">Paste this link into a Notion /embed block. Host this page in the same folder as the quote page.</p>
+  <iframe id="pv" title="Widget preview"></iframe>
+
+  <section class="link-card" aria-labelledby="lt">
+    <h2 id="lt">Your embed link</h2>
+    <div class="hint" style="margin:0">Copy this and paste it into a Notion <b>/embed</b> block.</div>
+    <div class="link-box">
+      <input type="text" id="out" readonly aria-label="Embed link">
+      <button class="primary" id="copy">Copy link</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div class="tools">
+      <input type="text" id="loadUrl" placeholder="Paste an old embed link to restore its settings" aria-label="Load settings from a link">
+      <button id="load">Load from link</button>
+      <a id="open" href="#" target="_blank" rel="noopener" style="color:var(--hi);font-size:13px">Open in new tab</a>
+    </div>
+  </section>
 </main>
+
+<datalist id="fonts">
+  <option>Inter</option><option>Poppins</option><option>Lora</option><option>Merriweather</option>
+  <option>Playfair Display</option><option>Montserrat</option><option>Roboto</option><option>Open Sans</option>
+  <option>DM Sans</option><option>Nunito</option><option>Raleway</option><option>Source Serif 4</option><option>Caveat</option>
+</datalist>
 
 <script>
 const $ = id => document.getElementById(id);
-const hex = v => v.slice(1);
-let t;
+const MARKS = ['”', '❝', '❞', '“', '«', '»', '❛', '❜'];
+const D = { page: 'index.html', scheme: 'auto', useOuter: true, outer: '#26130f', useInner: true, inner: '#3a1f1a',
+  pad: 14, inpad: 28, radius: 6, color: '#ffffff', author: '#ffffff', font: 'Inter', size: 22, align: 'left',
+  authoralign: 'right', fixcase: true, keep: '', markStyle: '”', markCustom: '', accent: '#8a7357', marksize: 64,
+  markpos: 'left', source: 'api', daily: false, repeat: false, bg: '#190f0b', w: 480, h: 260 };
+
+const PRESETS = {
+  Brown:       { useOuter: true, useInner: true, outer: '#26130f', inner: '#3a1f1a', color: '#ffffff', author: '#ffffff', accent: '#8a7357', bg: '#190f0b', scheme: 'auto' },
+  Midnight:    { useOuter: true, useInner: true, outer: '#0d1424', inner: '#18243d', color: '#e8eefc', author: '#9db4ff', accent: '#5b7bd5', bg: '#0b0f1a', scheme: 'auto' },
+  Forest:      { useOuter: true, useInner: true, outer: '#0f1f17', inner: '#1c3326', color: '#eef7ee', author: '#a8d5b0', accent: '#6fa87e', bg: '#0b1510', scheme: 'auto' },
+  Paper:       { useOuter: true, useInner: true, outer: '#efe6d8', inner: '#f8f1e4', color: '#2b2118', author: '#5a4632', accent: '#b08a5b', bg: '#faf6ee', scheme: 'light' },
+  Transparent: { useOuter: false, useInner: false, color: '#ffffff', author: '#ffffff', accent: '#8a7357' },
+};
+
+/* [type, id, label, extra] */
+const SPEC = [
+  ['Look', [
+    ['select', 'scheme', 'Notion mode', ['auto', 'dark', 'light']],
+    ['check', 'useOuter', 'Outline box'], ['color', 'outer', 'Outline color'],
+    ['check', 'useInner', 'Inner box'], ['color', 'inner', 'Inner color'],
+    ['range', 'pad', 'Outer padding', [0, 40]], ['range', 'inpad', 'Inner padding', [0, 60]],
+    ['range', 'radius', 'Corner radius', [0, 30]]]],
+  ['Text', [
+    ['color', 'color', 'Quote color'], ['color', 'author', 'Author color'],
+    ['text', 'font', 'Font (Google Font)', 'fonts'], ['range', 'size', 'Size', [12, 48]],
+    ['select', 'align', 'Quote align', ['left', 'center', 'right']],
+    ['select', 'authoralign', 'Author align', ['right', 'center', 'left']],
+    ['check', 'fixcase', 'Fix Title Case quotes'], ['text', 'keep', 'Keep capitalized']]],
+  ['Quote symbol', [
+    ['select', 'markStyle', 'Style', [...MARKS, 'none', 'custom']], ['text', 'markCustom', 'Custom symbol'],
+    ['color', 'accent', 'Symbol color'], ['range', 'marksize', 'Symbol size', [24, 120]],
+    ['select', 'markpos', 'Position', ['left', 'top']]]],
+  ['Quotes', [
+    ['select', 'source', 'Source', ['api', 'mine', 'both']],
+    ['check', 'daily', 'One quote per day'], ['check', 'repeat', 'Allow repeats']]],
+  ['Preview', [
+    ['color', 'bg', 'Notion background'], ['range', 'w', 'Width', [240, 900]], ['range', 'h', 'Height', [120, 500]],
+    ['text', 'page', 'Quote page file']]],
+];
+
+const ctl = {
+  select: (id, o) => `<select id="${id}">${o.map(x => `<option>${x}</option>`).join('')}</select>`,
+  check: id => `<input type="checkbox" id="${id}">`,
+  color: id => `<input type="color" id="${id}"><input type="text" class="hex" id="${id}Hex" maxlength="7" aria-label="${id} hex value">`,
+  range: (id, r) => `<input type="range" id="${id}" min="${r[0]}" max="${r[1]}"><output id="${id}Out" for="${id}"></output>`,
+  text: (id, list) => `<input type="text" id="${id}"${list ? ` list="${list}"` : ''}>`,
+};
+$('panels').innerHTML = SPEC.map(([title, rows], i) =>
+  `<details${i < 3 ? ' open' : ''}><summary>${title}</summary><div class="rows">` +
+  rows.map(([t, id, label, x]) => `<div class="row"><label for="${id}">${label}</label><div class="ctl">${ctl[t](id, x)}</div></div>`).join('') +
+  `</div></details>`).join('');
+$('presets').innerHTML = Object.keys(PRESETS).map(n => `<button data-p="${n}">${n}</button>`).join('');
+
+const val = id => { const e = $(id); return e.type === 'checkbox' ? e.checked : e.value; };
+function put(id, v) {
+  const e = $(id); if (!e) return;
+  if (e.type === 'checkbox') e.checked = !!v; else e.value = v;
+  if ($(id + 'Hex')) $(id + 'Hex').value = e.value;
+  if ($(id + 'Out')) $(id + 'Out').textContent = e.value;
+}
+const apply = o => { for (const k in o) put(k, o[k]); refresh(); };
 
 function build() {
-  const u = new URL($('page').value.trim() || 'index.html', location.href);
-  u.search = '';
-  const set = (k, v) => u.searchParams.set(k, v);
-  if ($('useOuter').checked) set('outer', hex($('outer').value));
-  if ($('useInner').checked) set('inner', hex($('inner').value));
-  ['color', 'author', 'accent'].forEach(k => set(k, hex($(k).value)));
-  ['size', 'pad', 'inpad', 'radius'].forEach(k => set(k, $(k).value));
-  set('align', $('align').value); set('authoralign', $('authoralign').value);
-  if ($('font').value.trim()) set('font', $('font').value.trim());
-  if (!$('icon').checked) set('icon', '0');
-  if ($('scheme').value) set('scheme', $('scheme').value);
-  if (!$('fixcase').checked) set('case', 'keep');
-  if ($('repeat').checked) set('repeat', '1');
+  const u = new URL(val('page').trim() || 'index.html', location.href); u.search = '';
+  const s = (k, v) => u.searchParams.set(k, v), hx = v => v.slice(1);
+  if (val('scheme') !== 'auto') s('scheme', val('scheme'));
+  if (val('useOuter')) s('outer', hx(val('outer')));
+  if (val('useInner')) s('inner', hx(val('inner')));
+  s('color', hx(val('color'))); s('author', hx(val('author'))); s('accent', hx(val('accent')));
+  ['size', 'pad', 'inpad', 'radius', 'marksize'].forEach(k => s(k, val(k)));
+  s('align', val('align')); s('authoralign', val('authoralign'));
+  if (val('font').trim()) s('font', val('font').trim());
+  const ms = val('markStyle');
+  if (ms === 'none') s('mark', 'none');
+  else if (ms === 'custom') { if (val('markCustom')) s('mark', val('markCustom')); }
+  else if (ms !== '”') s('mark', ms);
+  if (val('markpos') === 'top') s('markpos', 'top');
+  if (!val('fixcase')) s('case', 'keep');
+  if (val('keep').trim()) s('keep', val('keep').trim());
+  if (val('source') !== 'api') s('source', val('source'));
+  if (val('daily')) s('daily', '1');
+  if (val('repeat')) s('repeat', '1');
   return u.href;
 }
 
-function update() {
+let timer;
+function refresh() {
+  $('markCustom').disabled = val('markStyle') !== 'custom';
   const url = build();
-  $('out').value = url;
+  $('out').value = url; $('open').href = url;
   const pv = $('pv');
-  pv.style.background = $('bg').value;
-  pv.style.width = $('w').value + 'px';
-  pv.style.height = $('h').value + 'px';
-  clearTimeout(t);
-  t = setTimeout(() => { if (pv.src !== url) pv.src = url; }, 250);
+  pv.style.background = val('bg'); pv.style.width = val('w') + 'px'; pv.style.height = val('h') + 'px';
+  clearTimeout(timer);
+  timer = setTimeout(() => { if (pv.src !== url) pv.src = url; }, 250);
+  try { const o = {}; Object.keys(D).forEach(k => o[k] = val(k)); localStorage.setItem('qw-settings-v1', JSON.stringify(o)); } catch (e) {}
 }
 
-document.querySelectorAll('aside input, aside select').forEach(el => el.addEventListener('input', update));
-$('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('out').value); $('copy').textContent = 'Copied'; }
-  catch (e) { $('out').select(); $('copy').textContent = 'Press Ctrl+C'; }
-  setTimeout(() => $('copy').textContent = 'Copy link', 1500);
+$('panels').addEventListener('input', e => {
+  const t = e.target;
+  if (t.classList.contains('hex')) {
+    if (/^#[0-9a-f]{6}$/i.test(t.value)) $(t.id.replace('Hex', '')).value = t.value; else return;
+  } else {
+    if ($(t.id + 'Hex')) $(t.id + 'Hex').value = t.value;
+    if ($(t.id + 'Out')) $(t.id + 'Out').textContent = t.value;
+  }
+  refresh();
 });
-update();
+$('presets').addEventListener('click', e => { const p = e.target.dataset.p; if (p) apply(PRESETS[p]); });
+$('reset').addEventListener('click', () => apply(D));
+$('newq').addEventListener('click', () => { try { $('pv').contentWindow.location.reload(); } catch (e) { $('pv').src = build(); } });
+$('out').addEventListener('focus', e => e.target.select());
+
+const say = m => { $('status').textContent = m; setTimeout(() => { if ($('status').textContent === m) $('status').textContent = ''; }, 2500); };
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('out').value); say('Link copied.'); }
+  catch (e) { $('out').select(); say('Press Ctrl+C to copy.'); }
+});
+
+const norm = x => /^[0-9a-f]{6}$/i.test(x) ? '#' + x : /^[0-9a-f]{3}$/i.test(x) ? '#' + [...x].map(c => c + c).join('') : null;
+$('load').addEventListener('click', () => {
+  let u; try { u = new URL($('loadUrl').value.trim()); } catch (e) { return say('That doesn\u2019t look like a link.'); }
+  const g = k => u.searchParams.get(k), o = { ...D };
+  const file = u.pathname.split('/').pop(); if (file) o.page = file;
+  if (g('scheme')) o.scheme = g('scheme');
+  o.useOuter = !!norm(g('outer') || ''); if (o.useOuter) o.outer = norm(g('outer'));
+  o.useInner = !!norm(g('inner') || ''); if (o.useInner) o.inner = norm(g('inner'));
+  ['color', 'author', 'accent'].forEach(k => { if (norm(g(k) || '')) o[k] = norm(g(k)); });
+  ['size', 'pad', 'inpad', 'radius', 'marksize'].forEach(k => { if (g(k)) o[k] = g(k); });
+  ['align', 'authoralign', 'font', 'keep', 'source', 'markpos'].forEach(k => { if (g(k)) o[k] = g(k); });
+  o.fixcase = g('case') !== 'keep'; o.daily = g('daily') === '1'; o.repeat = g('repeat') === '1';
+  const m = g('mark');
+  if (g('icon') === '0' || m === 'none') o.markStyle = 'none';
+  else if (m) { if (MARKS.includes(m)) o.markStyle = m; else { o.markStyle = 'custom'; o.markCustom = m; } }
+  apply(o); say('Settings loaded.');
+});
+
+let saved = {}; try { saved = JSON.parse(localStorage.getItem('qw-settings-v1') || '{}'); } catch (e) {}
+apply({ ...D, ...saved });
 </script>
 </body>
 </html>
