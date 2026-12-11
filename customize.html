@@ -14,10 +14,10 @@ header{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;p
 .logo{width:36px;height:36px;border-radius:10px;background:var(--acc);color:#1a1311;display:grid;place-items:center;font:800 18px Georgia,serif}
 header h1{font-size:16px;margin:0}header p{margin:0;color:var(--mut);font-size:12px}.sp{flex:1}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;font-weight:600}
 .sep{height:1px;background:var(--line);margin:16px 0}
-.stack{display:grid;gap:16px}.sticky{position:sticky;top:16px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}.sticky{position:sticky;top:16px}
 .hint{color:var(--mut);font-size:12px;margin:6px 0}
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
 .pc,.tiles button{background:var(--tile);border:1px solid var(--line);border-radius:10px;color:var(--fg);cursor:pointer;font:inherit}
@@ -58,7 +58,7 @@ iframe{display:block;border:1px dashed #6b5646;border-radius:6px;resize:both;ove
 .btn:disabled{opacity:.4;cursor:default}.btn:disabled:hover{border-color:var(--line)}
 textarea.txt{resize:vertical}
 .trow{display:flex;gap:8px;align-items:center;margin:6px 0}.trow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qlist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.qlist{max-width:100%;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
 .qrow{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}.qrow:last-child{border:0}
 .qrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qrow button{background:none;border:0;color:var(--mut);cursor:pointer;font-size:15px}
