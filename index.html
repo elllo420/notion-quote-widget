@@ -38,6 +38,11 @@
   .author { margin: 10px 0 0; font-size: calc(var(--size) * .68); font-weight: 700;
             color: var(--author); text-align: var(--authoralign); }
   .author:empty { display: none; }
+  .shuf { position: fixed; top: 6px; right: 8px; z-index: 5; background: none; border: 0; color: var(--accent);
+          font: 20px/1 system-ui, sans-serif; cursor: pointer; opacity: 0; transition: opacity .15s; padding: 6px; }
+  body:hover .shuf, .shuf:focus-visible { opacity: .75; }
+  .shuf:disabled { opacity: .3; cursor: default; }
+  @media (hover: none) { .shuf { opacity: .35; } }
   @media (max-width: 360px) { .mark { display: none; } .inner { padding: 18px; } }
 </style>
 </head>
@@ -49,6 +54,7 @@
     <p class="author" id="a"></p>
   </div>
 </div></div></div>
+<button class="shuf" id="shuf" type="button" aria-label="New quote" title="New quote">&#8635;</button>
 
 <script>
 /* ---- URL options (all optional) -------------------------------------
@@ -68,6 +74,7 @@
    mark=❝|none|any text   quote symbol;  marksize=64  size in px;  markpos=top
    source=api|mine|both   where quotes come from (mine = quotes.json next to this page)
    daily=1        one quote per day instead of one per load
+   shuffle=0      hide the shuffle button (a shuffled quote becomes today's quote in daily mode)
    keep=Word,Word words to keep capitalized when fixing Title Case
    scheme=dark|light      force the color scheme if the background shows white
 ------------------------------------------------------------------------ */
@@ -214,16 +221,38 @@ function pickUnseen(pool) {
   return p[Math.floor(Math.random() * p.length)];
 }
 
-(async () => {
-  const mine = SOURCE === 'api' ? [] : await fromMine();
-  const useMine = mine.length && (SOURCE === 'mine' || (DAILY ? dayNum() % 2 === 0 : Math.random() < 0.5));
-  let q;
-  if (DAILY) q = useMine ? mine[dayNum() % mine.length] : await fromApiDay();
-  else q = useMine ? pickUnseen(mine) : await fromApi();
-  q = q || fromFallback();
+let MINE = [];
+const show = q => {
   document.getElementById('q').textContent = fixCase(q.quote);
   document.getElementById('a').textContent = q.author ? '— ' + q.author : '';
-  if (!DAILY) remember(q.id);
+};
+const saveDaily = q => {
+  if (String(q.id).startsWith('f')) return;   // don't pin an offline fallback for the whole day
+  try { localStorage.setItem('qw-daily', JSON.stringify({ day: dayNum(), src: SOURCE, q })); } catch (e) {}
+};
+async function randomQuote() {
+  const useMine = MINE.length && (SOURCE === 'mine' || Math.random() < 0.5);
+  const q = (useMine ? pickUnseen(MINE) : await fromApi()) || fromFallback();
+  remember(q.id); return q;
+}
+async function dailyQuote() {
+  const day = dayNum();
+  try { const s = JSON.parse(localStorage.getItem('qw-daily') || 'null'); if (s && s.day === day && s.src === SOURCE) return s.q; } catch (e) {}
+  const useMine = MINE.length && (SOURCE === 'mine' || day % 2 === 0);
+  const q = (useMine ? MINE[day % MINE.length] : await fromApiDay()) || fromFallback();
+  saveDaily(q); return q;
+}
+(async () => {
+  if (SOURCE !== 'api') MINE = await fromMine();
+  show(DAILY ? await dailyQuote() : await randomQuote());
+  const b = document.getElementById('shuf');
+  if (P.get('shuffle') === '0') b.remove();
+  else b.onclick = async () => {
+    b.disabled = true;
+    const q = await randomQuote(); show(q);
+    if (DAILY) saveDaily(q);              // the shuffled quote stays until tomorrow
+    b.disabled = false;
+  };
 })();
 </script>
 </body>

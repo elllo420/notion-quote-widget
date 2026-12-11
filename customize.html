@@ -55,6 +55,14 @@ input[type=range]{accent-color:var(--acc);width:100%}
 iframe{display:block;border:1px dashed #6b5646;border-radius:6px;resize:both;overflow:auto;max-width:100%}
 .linkrow{display:flex;gap:8px;margin:10px 0 4px}.linkrow input{flex:1;font:12px ui-monospace,monospace;min-width:0}
 #status{min-height:18px;color:var(--acc2);font-size:12px}
+.btn:disabled{opacity:.4;cursor:default}.btn:disabled:hover{border-color:var(--line)}
+textarea.txt{resize:vertical}
+.trow{display:flex;gap:8px;align-items:center;margin:6px 0}.trow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qlist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.qrow{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}.qrow:last-child{border:0}
+.qrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qrow button{background:none;border:0;color:var(--mut);cursor:pointer;font-size:15px}
+details summary{cursor:pointer;color:var(--mut);font-size:12px;margin:8px 0}
 @media(max-width:920px){.wrap{grid-template-columns:1fr}.sticky{position:static}}
 </style>
 </head>
@@ -63,12 +71,15 @@ iframe{display:block;border:1px dashed #6b5646;border-radius:6px;resize:both;ove
   <div class="logo">”</div>
   <div><h1>Quote Widget Studio</h1><p>Design the embed, copy the link, paste into Notion</p></div>
   <div class="sp"></div>
-  <button class="btn" id="reset">Reset</button>
+  <button class="btn" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶ Undo</button><button class="btn" id="redo" aria-label="Redo" title="Redo (Ctrl+Y)">Redo ↷</button><button class="btn" id="reset">Reset</button>
 </header>
 
 <div class="wrap">
   <div class="stack">
     <section class="card"><h2>Presets</h2><div class="presets" id="presets"></div></section>
+    <section class="card"><h2>My templates</h2>
+      <div class="trow"><input class="txt" id="tplname" placeholder="Template name" aria-label="Template name"><button class="btn pri" id="tplsave">Save current</button></div>
+      <div id="tpls"></div></section>
     <section class="card">
       <div class="tabs" id="tabs" role="tablist"></div>
       <div id="panels"></div>
@@ -106,7 +117,7 @@ const NUMS = ['pad', 'inpad', 'radius', 'size', 'marksize', 'w', 'h'];
 const D = { page: 'index.html', scheme: 'auto', useOuter: true, outer: '#26130f', useInner: true, inner: '#3a1f1a',
   pad: 14, inpad: 28, radius: 6, color: '#ffffff', author: '#ffffff', font: 'Inter', size: 22, align: 'left',
   authoralign: 'right', fixcase: true, keep: '', markStyle: '”', markCustom: '', accent: '#8a7357', marksize: 64,
-  markpos: 'left', source: 'both', daily: false, repeat: false, bg: '#190f0b', w: 480, h: 260 };
+  markpos: 'left', source: 'both', daily: false, shuffle: true, repeat: false, bg: '#190f0b', w: 480, h: 260 };
 const PRESETS = {
   Brown:       { useOuter: true, useInner: true, outer: '#26130f', inner: '#3a1f1a', color: '#ffffff', author: '#ffffff', accent: '#8a7357', bg: '#190f0b', scheme: 'auto' },
   Midnight:    { useOuter: true, useInner: true, outer: '#0d1424', inner: '#18243d', color: '#e8eefc', author: '#9db4ff', accent: '#5b7bd5', bg: '#0b0f1a', scheme: 'auto' },
@@ -139,7 +150,8 @@ const TABS = {
     R('marksize', 'Symbol size', 24, 120) + G('markpos', 'Position', [['left', 'Left'], ['top', 'Top']]),
   Quotes: G('source', 'Source', [['api', 'Online'], ['mine', 'Mine'], ['both', 'Both']]) +
     `<p class="hint">"Mine" uses the quotes.json file in your GitHub repo.</p><div class="sep"></div>` +
-    T('daily', 'One quote per day') + T('repeat', 'Allow repeats') + X('page', 'Quote page file', 'index.html'),
+    T('daily', 'One quote per day') + T('shuffle', 'Shuffle button on the widget') + T('repeat', 'Allow repeats') + X('page', 'Quote page file', 'index.html') +
+    `<div class="sep"></div><h2>My quotes</h2><div id="qm"></div>`,
 };
 let tab = 'Look';
 $('#tabs').innerHTML = Object.keys(TABS).map(t => `<button type="button" role="tab" data-t="${t}">${t}</button>`).join('');
@@ -183,13 +195,14 @@ function build() {
   if (S.keep.trim()) s('keep', S.keep.trim());
   if (S.source !== 'api') s('source', S.source);
   if (S.daily) s('daily', '1');
+  if (!S.shuffle) s('shuffle', '0');
   if (S.repeat) s('repeat', '1');
   return u.href;
 }
 
 let tm; const pv = $('#pv');
-function update() {
-  render(); persist();
+function update(skip) {
+  render(); persist(); if (!skip) snap();
   const url = build();
   $('#out').value = url; $('#open').href = url;
   $('#stage').style.background = S.bg;
@@ -237,12 +250,97 @@ $('#load').onclick = () => {
   ['color', 'author', 'accent'].forEach(k => { if (norm(g(k))) o[k] = norm(g(k)); });
   NUMS.slice(0, 5).forEach(k => { if (g(k)) o[k] = Number(g(k)); });
   ['align', 'authoralign', 'font', 'keep', 'markpos'].forEach(k => { if (g(k)) o[k] = g(k); });
-  o.source = g('source') || 'api'; o.fixcase = g('case') !== 'keep'; o.daily = g('daily') === '1'; o.repeat = g('repeat') === '1';
+  o.source = g('source') || 'api'; o.fixcase = g('case') !== 'keep'; o.daily = g('daily') === '1'; o.shuffle = g('shuffle') !== '0'; o.repeat = g('repeat') === '1';
   const m = g('mark');
   if (g('icon') === '0' || m === 'none') o.markStyle = 'none';
   else if (m) { if (MARKS.includes(m)) o.markStyle = m; else { o.markStyle = 'custom'; o.markCustom = m; } }
   o.bg = S.bg; o.w = S.w; o.h = S.h; S = o; update(); say('Settings loaded.');
 };
+/* ---- undo / redo ---- */
+let hist = [JSON.stringify(S)], hi = 0, ht;
+const btns = () => { $('#undo').disabled = hi === 0; $('#redo').disabled = hi >= hist.length - 1; };
+function flush() {
+  clearTimeout(ht); const j = JSON.stringify(S);
+  if (j !== hist[hi]) { hist = hist.slice(0, hi + 1); hist.push(j); if (hist.length > 80) hist.shift(); hi = hist.length - 1; }
+}
+function snap() { clearTimeout(ht); ht = setTimeout(() => { flush(); btns(); }, 400); }
+function jump(d) { flush(); const n = hi + d; if (n < 0 || n >= hist.length) return btns(); hi = n; S = JSON.parse(hist[hi]); update(true); btns(); }
+$('#undo').onclick = () => jump(-1); $('#redo').onclick = () => jump(1);
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const t = e.target;
+  if (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && ['text', 'number', 'password'].includes(t.type))) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z') { e.preventDefault(); jump(e.shiftKey ? 1 : -1); } else if (k === 'y') { e.preventDefault(); jump(1); }
+});
+
+/* ---- saved templates ---- */
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let TPL = []; try { TPL = JSON.parse(localStorage.getItem('qw-templates-v1') || '[]'); } catch (e) {}
+const saveTpl = () => { try { localStorage.setItem('qw-templates-v1', JSON.stringify(TPL)); } catch (e) {} };
+function drawTpl() {
+  $('#tpls').innerHTML = TPL.length ? TPL.map((t, i) => `<div class="trow"><span>${esc(t.name)}</span><button class="btn" data-ta="${i}">Apply</button><button class="btn" data-td="${i}" aria-label="Delete ${esc(t.name)}">\u2715</button></div>`).join('')
+    : '<p class="hint">No saved templates yet. Style the widget, name it, and save.</p>';
+}
+
+/* ---- my quotes (edits quotes.json) ---- */
+const TOK = 'qw-gh-token';
+const tokGet = () => { try { return localStorage.getItem(TOK) || ''; } catch (e) { return ''; } };
+let Q = [], qDirty = false, qmsg = '';
+function drawQ() {
+  const owner = (location.hostname.match(/^(.+)\.github\.io$/) || [])[1];
+  $('#qm').innerHTML =
+    `<label class="fld"><small>Quote</small><textarea class="txt" id="nq" rows="3"></textarea></label>` +
+    `<label class="fld"><small>Author (optional)</small><input class="txt" id="na"></label>` +
+    `<div class="row"><span class="hint">${Q.length} quotes${qDirty ? ' \u00b7 unsaved changes' : ''}</span><button class="btn pri" id="addq">Add quote</button></div>` +
+    `<div class="qlist">${Q.map((q, i) => `<div class="qrow" title="${esc(q.quote)}"><span>${esc(q.quote)}${q.author ? ' \u2014 ' + esc(q.author) : ''}</span><button data-qd="${i}" aria-label="Delete quote ${i + 1}">\u2715</button></div>`).join('')}</div>` +
+    `<div class="row"><button class="btn" id="dl">Download JSON</button><button class="btn pri" id="gh"${qDirty ? '' : ' disabled'}>Save to GitHub</button></div>` +
+    `<div class="hint" role="status" aria-live="polite">${esc(qmsg)}</div>` +
+    `<details><summary>GitHub connection (one-time setup)</summary><p class="hint">Create a fine-grained token at github.com/settings/personal-access-tokens: repository access = only this repo, permission Contents = Read and write. Paste it below; it stays in this browser only.${owner ? '' : ' Open this page from your github.io address to enable saving.'}</p><input class="txt" id="tok" type="password" autocomplete="off" placeholder="github_pat_..." value="${esc(tokGet())}"></details>`;
+}
+async function loadQ() {
+  try { const r = await fetch(new URL('quotes.json', location.href) + '?t=' + Date.now()); Q = r.ok ? await r.json() : []; } catch (e) { Q = []; }
+  drawQ();
+}
+async function pushQ() {
+  const m = location.hostname.match(/^(.+)\.github\.io$/), repo = location.pathname.split('/')[1], tok = tokGet();
+  if (!m || !repo) { qmsg = 'Open this page from your github.io address to save.'; return drawQ(); }
+  if (!tok) { qmsg = 'Add your GitHub token first (see GitHub connection).'; return drawQ(); }
+  const api = `https://api.github.com/repos/${m[1]}/${repo}/contents/quotes.json`;
+  const h = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+  try {
+    let sha; const g = await fetch(api, { headers: h });
+    if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error('GitHub replied ' + g.status + ' (check the token).');
+    const body = { message: 'Update quotes', content: btoa(unescape(encodeURIComponent(JSON.stringify(Q, null, 2)))), sha };
+    const p = await fetch(api, { method: 'PUT', headers: h, body: JSON.stringify(body) });
+    if (!p.ok) throw new Error('GitHub replied ' + p.status + ' (token needs Contents: Read and write).');
+    qDirty = false; qmsg = 'Saved. Your site updates in about a minute.';
+  } catch (e) { qmsg = e.message; }
+  drawQ();
+}
+
+document.addEventListener('click', e => {
+  const c = sel => e.target.closest(sel);
+  if (c('#tplsave')) {
+    const name = $('#tplname').value.trim() || 'Template ' + (TPL.length + 1), { page, w, h, ...rest } = S;
+    const i = TPL.findIndex(t => t.name === name); if (i >= 0) TPL[i].s = rest; else TPL.push({ name, s: rest });
+    saveTpl(); drawTpl(); $('#tplname').value = ''; return;
+  }
+  if (c('[data-ta]')) { const { page, w, h } = S; S = { ...D, ...TPL[c('[data-ta]').dataset.ta].s, page, w, h }; return update(); }
+  if (c('[data-td]')) { TPL.splice(c('[data-td]').dataset.td, 1); saveTpl(); return drawTpl(); }
+  if (c('#addq')) {
+    const t = $('#nq').value.trim(); if (!t) return;
+    Q.push({ quote: t, author: $('#na').value.trim() }); qDirty = true; qmsg = 'Added.'; drawQ(); $('#nq').focus(); return;
+  }
+  if (c('[data-qd]')) { Q.splice(c('[data-qd]').dataset.qd, 1); qDirty = true; qmsg = ''; return drawQ(); }
+  if (c('#gh')) return pushQ();
+  if (c('#dl')) {
+    const a = document.createElement('a'); a.download = 'quotes.json';
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(Q, null, 2)], { type: 'application/json' })); a.click();
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'tok') { try { localStorage.setItem(TOK, e.target.value.trim()); } catch (x) {} } });
+drawTpl(); loadQ(); btns();
 update();
 </script>
 </body>
